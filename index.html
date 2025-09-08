@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Normalization & Functional Dependencies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .slide {
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .slide.active {
+            opacity: 1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-item {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white flex flex-col items-center justify-center min-h-screen p-4 overflow-hidden">
+
+    <div class="w-full max-w-5xl aspect-[16/9] bg-slate-800 rounded-xl shadow-2xl relative border border-slate-700 overflow-hidden">
+        
+        <!-- Slide Container -->
+        <div id="slides-container" class="w-full h-full">
+
+            <!-- Slide 1: Title Slide -->
+            <div class="slide active flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-sky-900 to-slate-900">
+                <h1 class="text-5xl font-bold text-sky-300 animate-item" style="animation-delay: 0.2s;">Database Normalization & Functional Dependencies</h1>
+                <p class="mt-4 text-xl text-slate-300 animate-item" style="animation-delay: 0.4s;">A Comprehensive Guide for Database Professionals</p>
+                <div class="mt-8 animate-item" style="animation-delay: 0.6s;">
+                    <svg class="w-48 h-48 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path>
+                        <path d="M12 12l4.4 2.5"></path><path d="M12 12l-4.4 2.5"></path>
+                        <path d="M12 12V6"></path><path d="M12 18v-6"></path>
+                        <path d="M8.5 8.5L5.6 10"></path><path d="M15.5 8.5l2.9 1.5"></path>
+                    </svg>
+                </div>
+                <p class="mt-2 text-sm text-slate-400 animate-item" style="animation-delay: 0.8s;">By <br>
+                    Ayushi Bhati  (23001015011)<br> Anwesha Kat  (23001015009) </p>
+            </div>
+
+            <!-- Slide 2: Agenda -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-8 animate-item" style="animation-delay: 0.2s;">Agenda</h2>
+                <ol class="list-decimal list-inside space-y-4 text-xl text-slate-300">
+                    <li class="animate-item" style="animation-delay: 0.4s;"><strong>The 'Why':</strong> Data Redundancy & Anomalies</li>
+                    <li class="animate-item" style="animation-delay: 0.6s;"><strong>The Foundation:</strong> Functional Dependencies (FDs)</li>
+                    <li class="animate-item" style="animation-delay: 0.8s;"><strong>The Tools:</strong> Keys & Attribute Closure</li>
+                    <li class="animate-item" style="animation-delay: 1.0s;"><strong>The Process:</strong> The Normal Forms (1NF, 2NF, 3NF, BCNF)</li>
+                    <li class="animate-item" style="animation-delay: 1.2s;"><strong>The Goal:</strong> Lossless-Join & Dependency-Preserving Decomposition</li>
+                    <li class="animate-item" style="animation-delay: 1.4s;"><strong>Summary & Key Takeaways</strong></li>
+                </ol>
+            </div>
+            
+            <!-- Slide 3: Why Normalization -->
+            <div class="slide p-12">
+                 <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">The 'Why': Data Redundancy is the Enemy</h2>
+                 <div class="grid grid-cols-2 gap-8">
+                    <div class="animate-item" style="animation-delay: 0.4s;">
+                        <h3 class="text-2xl font-semibold mb-2 text-slate-100">What is Normalization?</h3>
+                        <p class="text-lg text-slate-300">It is the process of organizing columns and tables in a relational database to minimize data redundancy and improve data integrity.</p>
+                         <h3 class="text-2xl font-semibold mt-6 mb-2 text-slate-100">Why Bother?</h3>
+                        <p class="text-lg text-slate-300">An unnormalized database can lead to critical errors called <strong class="text-red-400">Anomalies</strong>.</p>
+                    </div>
+                    <div class="flex items-center justify-center animate-item" style="animation-delay: 0.6s;">
+                        <!-- Image of organized vs disorganized files -->
+                        <svg class="w-40 h-40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12L11 14L15 10" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8V18C3 19.1046 3.89543 20 5 20H19C20.1046 20 21 19.1046 21 18V8M3 8L12 13L21 8M3 8V6C3 4.89543 3.89543 4 5 4H19C20.1046 4 21 4.89543 21 6V8" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <svg class="w-12 h-12 mx-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        <svg class="w-40 h-40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.364 5.63604C16.5771 3.84915 14.3857 2.95471 12.0001 2.95471C9.61448 2.95471 7.42302 3.84915 5.63612 5.63604C3.84923 7.42293 2.95479 9.61439 2.95479 12C2.95479 14.3856 3.84923 16.5771 5.63612 18.364C7.42302 20.1508 9.61448 21.0453 12.0001 21.0453C14.3857 21.0453 16.5771 20.1508 18.364 18.364C20.1509 16.5771 21.0454 14.3856 21.0454 12C21.0454 9.61439 20.1509 7.42293 18.364 5.63604Z" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 9L9 15" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9L15 15" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                 </div>
+            </div>
+
+            <!-- Slide 4: Anomalies Intro -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Data Anomalies: The Unholy Trinity</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">Imagine this single, unnormalized table: <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">Student_Project_Details</code></p>
+                <div class="animate-item" style="animation-delay: 0.6s;">
+                    <table class="w-full text-left border-collapse rounded-lg overflow-hidden">
+                        <thead class="bg-slate-700">
+                            <tr>
+                                <th class="p-3">StudentID</th><th class="p-3">StudentName</th><th class="p-3">ProjectID</th><th class="p-3">ProjectName</th><th class="p-3">ProjectHead</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-slate-800">
+                            <tr>
+                                <td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700">Dr. Stone</td>
+                            </tr>
+                            <tr class="bg-slate-900/50">
+                                <td class="p-3 border-t border-slate-700 text-yellow-300">S101</td><td class="p-3 border-t border-slate-700 text-yellow-300">Anna</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border-t border-slate-700">S102</td><td class="p-3 border-t border-slate-700">Ben</td><td class="p-3 border-t border-slate-700 text-yellow-300">P50</td><td class="p-3 border-t border-slate-700 text-yellow-300">Jupiter Mission</td><td class="p-3 border-t border-slate-700 text-yellow-300">Dr. Stone</td>
+                            </tr>
+                            <tr class="bg-slate-900/50">
+                                <td class="p-3 border-t border-slate-700">S103</td><td class="p-3 border-t border-slate-700">Chloe</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                     <p class="text-sm text-yellow-400 mt-2">Yellow highlighting shows redundant data.</p>
+                </div>
+            </div>
+            
+            <!-- Slide 5: Insertion Anomaly -->
+            <div class="slide p-12">
+                 <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Data Anomalies: <span class="text-red-400">Insertion Anomaly</span></h2>
+                <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;"><strong class="text-slate-100">Problem:</strong> Cannot add a new entity without the presence of another.</p>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.6s;"><strong class="text-slate-100">Example:</strong> How do we add a new student, <strong>S104 (David)</strong>, who has not yet been assigned a project?</p>
+                <div class="animate-item" style="animation-delay: 0.8s;">
+                     <table class="w-full text-left border-collapse rounded-lg overflow-hidden">
+                        <thead class="bg-slate-700">
+                            <tr>
+                                <th class="p-3">StudentID</th><th class="p-3">StudentName</th><th class="p-3">ProjectID</th><th class="p-3">ProjectName</th><th class="p-3">ProjectHead</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-slate-800">
+                            <tr><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700">Dr. Stone</td></tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                            <tr><td class="p-3 border-t border-slate-700">S102</td><td class="p-3 border-t border-slate-700">Ben</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700">Dr. Stone</td></tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S103</td><td class="p-3 border-t border-slate-700">Chloe</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                             <tr class="bg-red-900/30">
+                                <td class="p-3 border-t border-red-700 text-red-300">S104</td><td class="p-3 border-t border-red-700 text-red-300">David</td><td class="p-3 border-t border-red-700 text-red-300">NULL?</td><td class="p-3 border-t border-red-700 text-red-300">NULL?</td><td class="p-3 border-t border-red-700 text-red-300">NULL?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <p class="text-lg mt-4 text-red-300 font-semibold animate-item" style="animation-delay: 1.0s;">We are forced to enter `NULL` values, or we cannot add the student at all. This is an Insertion Anomaly.</p>
+            </div>
+            
+            <!-- Slide 6: Deletion Anomaly -->
+            <div class="slide p-12">
+                 <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Data Anomalies: <span class="text-red-400">Deletion Anomaly</span></h2>
+                <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;"><strong class="text-slate-100">Problem:</strong> Deleting a record causes the unintentional loss of other distinct data.</p>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.6s;"><strong class="text-slate-100">Example:</strong> If student <strong>S102 (Ben)</strong> drops out, we delete his record. What happens?</p>
+                <div class="animate-item" style="animation-delay: 0.8s;">
+                     <table class="w-full text-left border-collapse rounded-lg overflow-hidden">
+                        <thead class="bg-slate-700">
+                             <tr><th class="p-3">StudentID</th><th class="p-3">StudentName</th><th class="p-3">ProjectID</th><th class="p-3">ProjectName</th><th class="p-3">ProjectHead</th></tr>
+                        </thead>
+                        <tbody class="bg-slate-800">
+                            <tr><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700">Dr. Stone</td></tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                             <tr class="bg-red-900/30 text-red-300 line-through">
+                                <td class="p-3 border-t border-red-700">S102</td><td class="p-3 border-t border-red-700">Ben</td><td class="p-3 border-t border-red-700">P50</td><td class="p-3 border-t border-red-700">Jupiter Mission</td><td class="p-3 border-t border-red-700">Dr. Stone</td>
+                            </tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S103</td><td class="p-3 border-t border-slate-700">Chloe</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <p class="text-lg mt-4 text-red-300 font-semibold animate-item" style="animation-delay: 1.0s;">We have now lost the fact that Project P50 is "Jupiter Mission" headed by "Dr. Stone". This is a Deletion Anomaly.</p>
+            </div>
+            
+            <!-- Slide 7: Update Anomaly -->
+            <div class="slide p-12">
+                 <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Data Anomalies: <span class="text-yellow-400">Update Anomaly</span></h2>
+                <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;"><strong class="text-slate-100">Problem:</strong> A single logical data change requires updating multiple rows.</p>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.6s;"><strong class="text-slate-100">Example:</strong> If <strong>Dr. Stone</strong> is replaced by <strong>Dr. Webb</strong> as head of Project P50, how many rows must we change?</p>
+                <div class="animate-item" style="animation-delay: 0.8s;">
+                     <table class="w-full text-left border-collapse rounded-lg overflow-hidden">
+                        <thead class="bg-slate-700">
+                             <tr><th class="p-3">StudentID</th><th class="p-3">StudentName</th><th class="p-3">ProjectID</th><th class="p-3">ProjectName</th><th class="p-3">ProjectHead</th></tr>
+                        </thead>
+                        <tbody class="bg-slate-800">
+                            <tr><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700"><span class="bg-yellow-800/50 text-yellow-300 px-2 py-1 rounded">Dr. Stone</span></td></tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S101</td><td class="p-3 border-t border-slate-700">Anna</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                             <tr><td class="p-3 border-t border-slate-700">S102</td><td class="p-3 border-t border-slate-700">Ben</td><td class="p-3 border-t border-slate-700">P50</td><td class="p-3 border-t border-slate-700">Jupiter Mission</td><td class="p-3 border-t border-slate-700"><span class="bg-yellow-800/50 text-yellow-300 px-2 py-1 rounded">Dr. Stone</span></td></tr>
+                            <tr class="bg-slate-900/50"><td class="p-3 border-t border-slate-700">S103</td><td class="p-3 border-t border-slate-700">Chloe</td><td class="p-3 border-t border-slate-700">P65</td><td class="p-3 border-t border-slate-700">Mars Rover</td><td class="p-3 border-t border-slate-700">Dr. Evelyn</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                 <p class="text-lg mt-4 text-yellow-300 font-semibold animate-item" style="animation-delay: 1.0s;">We must update two rows. If we miss one, the data becomes inconsistent. This is an Update Anomaly.</p>
+            </div>
+            
+            <!-- Slide 8: Functional Dependencies -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">The Foundation: Functional Dependencies (FDs)</h2>
+                <div class="animate-item bg-slate-900/70 p-6 rounded-lg" style="animation-delay: 0.4s;">
+                    <p class="text-lg text-slate-300">A Functional Dependency is a constraint between two sets of attributes in a relation.</p>
+                    <p class="text-4xl text-center font-mono my-6 text-emerald-400">X → Y</p>
+                    <p class="text-lg text-slate-300">This means "<strong class="text-slate-100">X functionally determines Y</strong>". For any two rows in the table, if the values of attributes in X are the same, then the values of attributes in Y <em>must</em> also be the same.</p>
+                </div>
+                <div class="flex justify-around mt-6 text-center">
+                    <div class="animate-item" style="animation-delay: 0.6s;">
+                        <p class="text-2xl font-semibold text-slate-100">X</p>
+                        <p class="text-lg text-slate-400">Determinant</p>
+                    </div>
+                     <div class="animate-item" style="animation-delay: 0.8s;">
+                        <p class="text-2xl font-semibold text-slate-100">Y</p>
+                        <p class="text-lg text-slate-400">Dependent</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: FD Example -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">FD Example & Diagram</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">Let's identify the FDs from our table <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">R(StudentID, StudentName, ProjectID, ProjectName, ProjectHead)</code>.</p>
+                <div class="flex gap-8 items-center">
+                    <div class="flex-1 space-y-4">
+                        <div class="p-4 rounded-lg bg-slate-900/70 animate-item" style="animation-delay: 0.6s;">
+                            <p class="text-slate-300">A <code class="text-lime-300">StudentID</code> is unique to a <code class="text-lime-300">StudentName</code>.</p>
+                            <p class="font-mono text-xl text-center mt-2 text-lime-300">StudentID → StudentName</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-slate-900/70 animate-item" style="animation-delay: 0.8s;">
+                            <p class="text-slate-300">A <code class="text-amber-300">ProjectID</code> is unique to a <code class="text-amber-300">ProjectName</code> and its <code class="text-amber-300">ProjectHead</code>.</p>
+                            <p class="font-mono text-xl text-center mt-2 text-amber-300">ProjectID → ProjectName, ProjectHead</p>
+                        </div>
+                    </div>
+                    <div class="flex-1 text-center animate-item" style="animation-delay: 1.0s;">
+                        <h3 class="text-xl font-semibold mb-2">FD Diagram</h3>
+                        <svg viewBox="0 0 300 200" class="w-full">
+                           <!-- StudentID -> StudentName -->
+                           <ellipse cx="50" cy="50" rx="45" ry="20" stroke="#60A5FA" fill="#1E293B" stroke-width="2"/>
+                           <text x="50" y="55" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">StudentID</text>
+                           <ellipse cx="250" cy="50" rx="50" ry="20" stroke="#60A5FA" fill="#1E293B" stroke-width="2"/>
+                           <text x="250" y="55" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">StudentName</text>
+                           <line x1="95" y1="50" x2="200" y2="50" stroke="#60A5FA" stroke-width="2" marker-end="url(#arrowhead)"/>
+                           <!-- ProjectID -> ProjectName, ProjectHead -->
+                           <ellipse cx="50" cy="150" rx="45" ry="20" stroke="#FBBF24" fill="#1E293B" stroke-width="2"/>
+                           <text x="50" y="155" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">ProjectID</text>
+                           <ellipse cx="250" cy="120" rx="50" ry="20" stroke="#FBBF24" fill="#1E293B" stroke-width="2"/>
+                           <text x="250" y="125" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">ProjectName</text>
+                           <ellipse cx="250" cy="180" rx="50" ry="20" stroke="#FBBF24" fill="#1E293B" stroke-width="2"/>
+                           <text x="250" y="185" font-family="Inter, sans-serif" font-size="12" fill="white" text-anchor="middle">ProjectHead</text>
+                           <path d="M 95 150 Q 170 135 200 120" stroke="#FBBF24" stroke-width="2" fill="none" marker-end="url(#arrowhead-yellow)"/>
+                           <path d="M 95 150 Q 170 165 200 180" stroke="#FBBF24" stroke-width="2" fill="none" marker-end="url(#arrowhead-yellow)"/>
+                           <defs>
+                             <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                               <polygon points="0 0, 10 3.5, 0 7" fill="#60A5FA" />
+                             </marker>
+                             <marker id="arrowhead-yellow" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                               <polygon points="0 0, 10 3.5, 0 7" fill="#FBBF24" />
+                             </marker>
+                           </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Keys & Attribute Closure -->
+             <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">The Tools: Keys & Attribute Closure</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-900/70 rounded-lg animate-item" style="animation-delay: 0.4s;">
+                            <h3 class="text-xl font-semibold text-slate-100">Superkey</h3>
+                            <p class="text-slate-300">A set of attributes that uniquely identifies a row in a table.</p>
+                        </div>
+                        <div class="p-4 bg-slate-900/70 rounded-lg animate-item" style="animation-delay: 0.6s;">
+                            <h3 class="text-xl font-semibold text-slate-100">Candidate Key</h3>
+                            <p class="text-slate-300">A *minimal* superkey. No attribute can be removed without losing uniqueness.</p>
+                        </div>
+                        <div class="p-4 bg-slate-900/70 rounded-lg animate-item" style="animation-delay: 0.8s;">
+                            <h3 class="text-xl font-semibold text-slate-100">Primary Key</h3>
+                            <p class="text-slate-300">The candidate key chosen by the designer to be the main identifier.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-emerald-900/40 rounded-lg animate-item" style="animation-delay: 1.0s;">
+                        <h3 class="text-2xl font-bold text-emerald-300">Attribute Closure (<code class="text-white">X⁺</code>)</h3>
+                        <p class="mt-2 text-slate-200 text-lg">The set of all attributes that can be functionally determined from an attribute set <code class="text-white">X</code>. It's crucial for finding candidate keys.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: Worked Example: Attribute Closure -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: Attribute Closure</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">Let <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">R(A, B, C, D, E, F)</code> with FDs:</p>
+                <div class="flex justify-around mb-6 font-mono text-xl">
+                    <span class="animate-item" style="animation-delay: 0.5s;">A → BC</span>
+                    <span class="animate-item" style="animation-delay: 0.6s;">C → DE</span>
+                    <span class="animate-item" style="animation-delay: 0.7s;">E → F</span>
+                </div>
+                <p class="text-lg text-slate-200 font-semibold mb-4 animate-item" style="animation-delay: 0.8s;">Let's find the closure of A, denoted as <code class="text-emerald-300">A⁺</code>:</p>
+                <div class="space-y-2 text-lg">
+                    <p class="animate-item" style="animation-delay: 1.0s;">1. Start with the initial set: <code class="bg-slate-700 text-white rounded px-2 py-1">Result = {A}</code></p>
+                    <p class="animate-item" style="animation-delay: 1.2s;">2. Use <code class="text-sky-300">A → BC</code>: We have A, so add B, C. <code class="bg-slate-700 text-white rounded px-2 py-1">Result = {A, B, C}</code></p>
+                    <p class="animate-item" style="animation-delay: 1.4s;">3. Use <code class="text-sky-300">C → DE</code>: We have C, so add D, E. <code class="bg-slate-700 text-white rounded px-2 py-1">Result = {A, B, C, D, E}</code></p>
+                    <p class="animate-item" style="animation-delay: 1.6s;">4. Use <code class="text-sky-300">E → F</code>: We have E, so add F. <code class="bg-slate-700 text-white rounded px-2 py-1">Result = {A, B, C, D, E, F}</code></p>
+                </div>
+                <div class="mt-6 p-4 bg-emerald-900/50 rounded-lg text-center animate-item" style="animation-delay: 1.8s;">
+                    <p class="text-xl text-emerald-200">Final Closure: <strong class="font-mono">A⁺ = {A, B, C, D, E, F}</strong></p>
+                    <p class="text-lg text-slate-200 mt-1">Since A⁺ contains all attributes, <strong>A is a candidate key</strong>.</p>
+                </div>
+            </div>
+
+            <!-- Slide 12: 1NF -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">The Process: First Normal Form (1NF)</h2>
+                <div class="bg-slate-900/70 p-6 rounded-lg mb-6 animate-item" style="animation-delay: 0.4s;">
+                    <p class="text-xl font-semibold text-slate-100">Condition: All attribute values must be <strong class="text-emerald-300">atomic</strong>.</p>
+                    <p class="text-slate-300 mt-2">This means no multi-valued attributes or repeating groups in a single column.</p>
+                </div>
+                 <div class="grid grid-cols-2 gap-6 text-center">
+                    <div class="animate-item" style="animation-delay: 0.6s;">
+                        <h3 class="text-xl font-semibold text-red-400 mb-2">Not in 1NF</h3>
+                        <table class="w-full text-left rounded-lg overflow-hidden"><thead class="bg-slate-700"><tr><th class="p-2">EmpID</th><th class="p-2">EmpName</th><th class="p-2">PhoneNumbers</th></tr></thead><tbody class="bg-slate-800"><tr><td class="p-2 border-t border-slate-700">E01</td><td class="p-2 border-t border-slate-700">Alice</td><td class="p-2 border-t border-slate-700 font-mono">555-123, 555-456</td></tr></tbody></table>
+                    </div>
+                     <div class="animate-item" style="animation-delay: 0.8s;">
+                        <h3 class="text-xl font-semibold text-green-400 mb-2">In 1NF</h3>
+                        <table class="w-full text-left rounded-lg overflow-hidden"><thead class="bg-slate-700"><tr><th class="p-2">EmpID</th><th class="p-2">EmpName</th><th class="p-2">PhoneNumber</th></tr></thead><tbody class="bg-slate-800"><tr><td class="p-2 border-t border-slate-700">E01</td><td class="p-2 border-t border-slate-700">Alice</td><td class="p-2 border-t border-slate-700">555-123</td></tr><tr class="bg-slate-900/50"><td class="p-2 border-t border-slate-700">E01</td><td class="p-2 border-t border-slate-700">Alice</td><td class="p-2 border-t border-slate-700">555-456</td></tr></tbody></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: 2NF -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">Second Normal Form (2NF)</h2>
+                 <div class="bg-slate-900/70 p-6 rounded-lg mb-6 animate-item" style="animation-delay: 0.4s;">
+                    <p class="text-xl font-semibold text-slate-100 mb-2">Conditions:</p>
+                    <ol class="list-decimal list-inside text-slate-300 space-y-1">
+                        <li>Must be in 1NF.</li>
+                        <li><strong>No Partial Dependencies.</strong> Every non-prime attribute must be fully functionally dependent on the <em>entire</em> candidate key.</li>
+                    </ol>
+                </div>
+                 <p class="text-lg text-slate-400 italic animate-item" style="animation-delay: 0.6s;">(Note: 2NF is only a concern for relations with composite candidate keys).</p>
+                 <div class="mt-4 p-4 bg-emerald-900/50 rounded-lg text-emerald-200 animate-item" style="animation-delay: 0.8s;">
+                    <strong>Problem Solved:</strong> Removes redundancy caused by a non-key attribute being dependent on only a part of the composite key.
+                 </div>
+            </div>
+            
+             <!-- Slide 14: 1NF to 2NF Example -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: 1NF to 2NF</h2>
+                <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;">Consider <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">R(StudentID, CourseID, StudentName, Grade, CourseName)</code></p>
+                <p class="text-lg text-slate-200 mb-4 animate-item" style="animation-delay: 0.6s;">Candidate Key: <code class="text-emerald-300">{StudentID, CourseID}</code></p>
+                <div class="space-y-3">
+                    <p class="font-mono text-lg animate-item" style="animation-delay: 0.8s;">1. {StudentID, CourseID} → Grade <span class="text-slate-400 ml-4">(Full dependency - OK)</span></p>
+                    <p class="font-mono text-lg bg-red-900/30 p-2 rounded animate-item" style="animation-delay: 1.0s;"><span class="text-red-400">StudentID → StudentName</span><span class="text-red-300 ml-4">(Partial Dependency!)</span></p>
+                    <p class="font-mono text-lg bg-red-900/30 p-2 rounded animate-item" style="animation-delay: 1.2s;"><span class="text-red-400">CourseID → CourseName</span><span class="text-red-300 ml-4">(Partial Dependency!)</span></p>
+                </div>
+                <p class="text-xl mt-4 font-semibold text-red-300 animate-item" style="animation-delay: 1.4s;">This table is in 1NF but not in 2NF.</p>
+            </div>
+
+            <!-- Slide 15: 2NF Decomposition -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: 2NF Decomposition</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">We create new tables to house the partial dependencies.</p>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.6s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Students Table</h3>
+                        <p class="font-mono mt-2">Students(<u class="text-slate-300">StudentID</u>, StudentName)</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.8s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Courses Table</h3>
+                        <p class="font-mono mt-2">Courses(<u class="text-slate-300">CourseID</u>, CourseName)</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 1.0s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Enrollment Table</h3>
+                        <p class="font-mono mt-2">Enrollment(<u class="text-slate-300">StudentID</u>, <u class="text-slate-300">CourseID</u>, Grade)</p>
+                    </div>
+                </div>
+                <p class="text-xl mt-6 font-semibold text-green-400 animate-item" style="animation-delay: 1.2s;">Now, all tables are in 2NF. Redundancy is eliminated.</p>
+            </div>
+
+            <!-- Slide 16: 3NF -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">Third Normal Form (3NF)</h2>
+                 <div class="bg-slate-900/70 p-6 rounded-lg mb-6 animate-item" style="animation-delay: 0.4s;">
+                    <p class="text-xl font-semibold text-slate-100 mb-2">Conditions:</p>
+                    <ol class="list-decimal list-inside text-slate-300 space-y-1">
+                        <li>Must be in 2NF.</li>
+                        <li><strong>No Transitive Dependencies.</strong> No non-prime attribute should be functionally dependent on another non-prime attribute.</li>
+                    </ol>
+                </div>
+                 <p class="text-lg text-slate-300 italic animate-item bg-slate-900/70 p-4 rounded-lg" style="animation-delay: 0.6s;">In other words: "An attribute should depend on the key, the whole key, and nothing but the key."</p>
+                 <div class="mt-4 p-4 bg-emerald-900/50 rounded-lg text-emerald-200 animate-item" style="animation-delay: 0.8s;">
+                    <strong>Problem Solved:</strong> Removes redundancy from an indirect relationship between a key and a non-key attribute.
+                 </div>
+            </div>
+
+             <!-- Slide 17: 2NF to 3NF Example -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: 2NF to 3NF</h2>
+                <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;">Consider <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">R(EmpID, EmpName, DeptID, DeptName, DeptLocation)</code></p>
+                <p class="text-lg text-slate-200 mb-4 animate-item" style="animation-delay: 0.6s;">Candidate Key: <code class="text-emerald-300">{EmpID}</code></p>
+                <div class="space-y-3 font-mono text-lg">
+                    <p class="animate-item" style="animation-delay: 0.8s;">1. EmpID → EmpName, DeptID</p>
+                    <p class="animate-item bg-blue-900/30 p-2 rounded" style="animation-delay: 1.0s;"><span class="text-blue-400">2. DeptID → DeptName, DeptLocation</span></p>
+                </div>
+                 <div class="mt-4 p-4 rounded-lg bg-blue-900/40 animate-item" style="animation-delay: 1.2s;">
+                    <p class="text-xl font-semibold text-blue-300">This creates a Transitive Dependency:</p>
+                    <p class="font-mono text-lg text-center mt-2 text-blue-300">EmpID → DeptID → DeptName, DeptLocation</p>
+                 </div>
+                <p class="text-xl mt-4 font-semibold text-red-300 animate-item" style="animation-delay: 1.4s;">This table is in 2NF but not in 3NF.</p>
+            </div>
+            
+            <!-- Slide 18: 3NF Decomposition -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: 3NF Decomposition</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">We decompose the table to remove the transitive dependency.</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.6s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Employee Table</h3>
+                        <p class="font-mono mt-2">Employee(<u class="text-slate-300">EmpID</u>, EmpName, DeptID)</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.8s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Department Table</h3>
+                        <p class="font-mono mt-2">Department(<u class="text-slate-300">DeptID</u>, DeptName, DeptLocation)</p>
+                    </div>
+                </div>
+                 <p class="text-xl mt-6 font-semibold text-green-400 animate-item" style="animation-delay: 1.2s;">Now, both tables are in 3NF. Update anomalies are resolved.</p>
+            </div>
+            
+            <!-- Slide 19: BCNF -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-6 animate-item" style="animation-delay: 0.2s;">Boyce-Codd Normal Form (BCNF)</h2>
+                <div class="bg-slate-900/70 p-6 rounded-lg mb-6 animate-item" style="animation-delay: 0.4s;">
+                    <p class="text-xl font-semibold text-slate-100">Condition: For <em>every</em> non-trivial functional dependency <strong class="text-emerald-300">X → Y</strong>, <strong class="text-emerald-300">X must be a Superkey</strong>.</p>
+                </div>
+                <p class="text-lg text-slate-300 animate-item" style="animation-delay: 0.6s;"><strong class="text-slate-100">BCNF is a stricter version of 3NF.</strong> Most 3NF relations are also in BCNF. The exception occurs when a relation has multiple overlapping candidate keys.</p>
+                <div class="mt-4 p-4 bg-emerald-900/50 rounded-lg text-emerald-200 animate-item" style="animation-delay: 0.8s;">
+                    <strong>Problem Solved:</strong> Handles certain rare anomalies not addressed by 3NF.
+                 </div>
+            </div>
+
+            <!-- Slide 20: 3NF to BCNF Example -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: 3NF to BCNF</h2>
+                 <p class="text-lg text-slate-300 mb-2 animate-item" style="animation-delay: 0.4s;">Consider <code class="bg-slate-700 text-sky-300 rounded px-2 py-1">R(Student, Subject, Professor)</code></p>
+                 <p class="text-lg text-slate-200 mb-4 animate-item" style="animation-delay: 0.6s;">FDs:</p>
+                 <div class="space-y-3 font-mono text-lg">
+                    <p class="animate-item" style="animation-delay: 0.8s;">1. {Student, Subject} → Professor <span class="text-slate-400 ml-4">(Candidate Key: {Student, Subject})</span></p>
+                    <p class="animate-item bg-purple-900/30 p-2 rounded" style="animation-delay: 1.0s;"><span class="text-purple-400">2. Professor → Subject</span></p>
+                </div>
+                 <div class="mt-4 p-4 rounded-lg bg-red-900/40 animate-item" style="animation-delay: 1.2s;">
+                    <p class="text-xl font-semibold text-red-300">Analysis:</p>
+                    <p class="text-red-300 mt-1">In FD #2, the determinant <code class="text-white">Professor</code> is NOT a superkey. This violates BCNF.</p>
+                 </div>
+            </div>
+            
+            <!-- Slide 21: BCNF Decomposition -->
+             <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Worked Example: BCNF Decomposition</h2>
+                <p class="text-lg text-slate-300 mb-4 animate-item" style="animation-delay: 0.4s;">We decompose based on the violating dependency.</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.6s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Professor_Subject</h3>
+                        <p class="font-mono mt-2">Professor_Subject(<u class="text-slate-300">Professor</u>, Subject)</p>
+                    </div>
+                    <div class="bg-slate-900 p-4 rounded-lg animate-item" style="animation-delay: 0.8s;">
+                        <h3 class="text-xl font-semibold text-emerald-300">Student_Professor</h3>
+                        <p class="font-mono mt-2">Student_Professor(<u class="text-slate-300">Student</u>, <u class="text-slate-300">Professor</u>)</p>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 rounded-lg bg-yellow-900/40 animate-item" style="animation-delay: 1.2s;">
+                    <p class="text-xl font-semibold text-yellow-300">Trade-off:</p>
+                    <p class="text-yellow-300 mt-1">The original FD <code class="text-white">{Student, Subject} → Professor</code> is now lost. This decomposition is Lossless-Join but not Dependency-Preserving.</p>
+                 </div>
+            </div>
+
+            <!-- Slide 22: Summary -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-4 animate-item" style="animation-delay: 0.2s;">Summary of Normal Forms</h2>
+                 <div class="animate-item" style="animation-delay: 0.4s;">
+                     <table class="w-full text-left border-collapse rounded-lg overflow-hidden text-lg">
+                        <thead class="bg-slate-700 text-slate-100">
+                            <tr><th class="p-4">Normal Form</th><th class="p-4">Condition</th><th class="p-4">Problem Solved</th></tr>
+                        </thead>
+                        <tbody class="bg-slate-800">
+                            <tr class="animate-item" style="animation-delay: 0.6s;"><td class="p-4 border-t border-slate-700 font-semibold text-sky-300">1NF</td><td class="p-4 border-t border-slate-700">Attributes are atomic.</td><td class="p-4 border-t border-slate-700">Eliminates repeating groups.</td></tr>
+                            <tr class="bg-slate-900/50 animate-item" style="animation-delay: 0.8s;"><td class="p-4 border-t border-slate-700 font-semibold text-sky-300">2NF</td><td class="p-4 border-t border-slate-700">In 1NF + No <strong class="text-red-400">partial</strong> dependencies.</td><td class="p-4 border-t border-slate-700">Reduces redundancy for composite keys.</td></tr>
+                            <tr class="animate-item" style="animation-delay: 1.0s;"><td class="p-4 border-t border-slate-700 font-semibold text-sky-300">3NF</td><td class="p-4 border-t border-slate-700">In 2NF + No <strong class="text-blue-400">transitive</strong> dependencies.</td><td class="p-4 border-t border-slate-700">Eliminates redundancy from indirect dependencies.</td></tr>
+                            <tr class="bg-slate-900/50 animate-item" style="animation-delay: 1.2s;"><td class="p-4 border-t border-slate-700 font-semibold text-sky-300">BCNF</td><td class="p-4 border-t border-slate-700">Every determinant is a <strong class="text-purple-400">superkey</strong>.</td><td class="p-4 border-t border-slate-700">Handles rare anomalies from overlapping keys.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Slide 23: Key Takeaways -->
+            <div class="slide p-12">
+                <h2 class="text-3xl font-bold text-sky-400 mb-8 animate-item" style="animation-delay: 0.2s;">Key Takeaways</h2>
+                <ul class="space-y-4 text-xl text-slate-300">
+                    <li class="flex items-start animate-item" style="animation-delay: 0.4s;"><span class="text-sky-400 mr-3 mt-1">▶</span>Normalization is a formal process to remove data redundancy and improve data integrity.</li>
+                    <li class="flex items-start animate-item" style="animation-delay: 0.6s;"><span class="text-sky-400 mr-3 mt-1">▶</span>Functional Dependencies are the key to understanding relationships between data attributes.</li>
+                    <li class="flex items-start animate-item" style="animation-delay: 0.8s;"><span class="text-sky-400 mr-3 mt-1">▶</span>Each normal form solves a specific type of anomaly.</li>
+                    <li class="flex items-start animate-item" style="animation-delay: 1.0s;"><span class="text-sky-400 mr-3 mt-1">▶</span>Higher normalization is generally better, but can increase join complexity and impact query performance.</li>
+                    <li class="flex items-start animate-item" style="animation-delay: 1.2s;"><span class="text-sky-400 mr-3 mt-1">▶</span><strong class="text-yellow-400">Denormalization</strong> is the intentional violation of these rules to improve read performance, but should be done with caution.</li>
+                </ul>
+            </div>
+            
+            <!-- Slide 24: Q&A -->
+            <div class="slide flex flex-col items-center justify-center text-center p-8 bg-gradient-to-br from-slate-900 to-emerald-900">
+                <h1 class="text-6xl font-bold text-emerald-300 animate-item" style="animation-delay: 0.2s;">Thank You</h1>
+                <p class="mt-4 text-4xl text-slate-300 animate-item" style="animation-delay: 0.4s;">Questions?</p>
+            </div>
+
+
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="mt-4 flex items-center justify-between w-full max-w-5xl">
+        <button id="prevBtn" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            &larr; Previous
+        </button>
+        <div id="slide-counter" class="text-slate-400">Slide 1 / 24</div>
+        <button id="nextBtn" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+            Next &rarr;
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const slideCounter = document.getElementById('slide-counter');
+            let currentSlide = 0;
+
+            function showSlide(index) {
+                // Hide current slide
+                slides[currentSlide].classList.remove('active');
+                
+                // Update current slide index
+                currentSlide = index;
+
+                // Show new slide
+                slides[currentSlide].classList.add('active');
+
+                // Animate items on the new slide
+                const animatedItems = slides[currentSlide].querySelectorAll('.animate-item');
+                animatedItems.forEach(item => {
+                    item.style.animation = 'none';
+                    item.offsetHeight; // Trigger reflow
+                    item.style.animation = '';
+                });
+
+                // Update UI
+                updateNav();
+            }
+
+            function updateNav() {
+                slideCounter.textContent = `Slide ${currentSlide + 1} / ${slides.length}`;
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === slides.length - 1;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < slides.length - 1) {
+                    showSlide(currentSlide + 1);
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    showSlide(currentSlide - 1);
+                }
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' && currentSlide < slides.length - 1) {
+                    showSlide(currentSlide + 1);
+                } else if (e.key === 'ArrowLeft' && currentSlide > 0) {
+                    showSlide(currentSlide - 1);
+                }
+            });
+
+            // Initial setup
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>
